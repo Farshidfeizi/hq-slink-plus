@@ -1,0 +1,5 @@
+Method,Coph (vs Data),Coph (vs SLINK),ARI (vs True),NMI (vs True),ARI (vs SLINK),MST Edge Match,Total Shots,Uniform Shots,Shot Ratio,Shots Saved (%),Time (s)
+"Paper (Noisy, DensePrep, No REM)",0.6815,0.9445,1.0,1.0,1.0,0.6923,129536,135168,0.9583,4.17,17.13
+"Paper (Noisy, SparsePrep, No REM)",0.7012,0.9748,1.0,1.0,1.0,0.6923,122240,135168,0.9044,9.56,6.07
+"HQ-SLINK+ (Noisy, SparsePrep)",0.6624,0.9843,1.0,1.0,1.0,0.6923,44992,135168,0.3329,66.71,3.96
+"HQ-SLINK+ (Noisy, SparsePrep + REM)",0.6837,0.9946,1.0,1.0,1.0,0.6923,117120,135168,0.8665,13.35,6.87

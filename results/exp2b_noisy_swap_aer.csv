@@ -1,0 +1,11 @@
+Noise Model,Config,Qubits,Depth,CX,Coph Mean,Coph Std,W_Ratio Mean,ARI_SLINK Mean,ARI_True Mean,Shots Mean,Saved Mean (%)
+Symmetric NISQ,"Standard SWAP (Dense, 9q)",9,87,45,0.9722,0.0082,1.0,1.0,1.0,135168,0.0
+Symmetric NISQ,"Standard SWAP (Sparse, 9q)",9,52,31,0.9624,0.0141,1.0,1.0,1.0,135168,0.0
+Symmetric NISQ,"Destructive SWAP (Dense, 8q)",8,50,21,0.9665,0.0113,1.0,1.0,1.0,134771,0.29
+Symmetric NISQ,"Destructive SWAP (Sparse, 8q)",8,15,7,0.9798,0.008,1.0,1.0,1.0,133862,0.97
+Symmetric NISQ,"Destructive SWAP (Sparse + REM, 8q)",8,15,7,0.9662,0.0076,1.0,1.0,1.0,135168,0.0
+Asym-Readout + ZZ-Crosstalk,"Standard SWAP (Dense, 9q)",9,87,45,0.9314,0.0107,1.0,1.0,1.0,135168,0.0
+Asym-Readout + ZZ-Crosstalk,"Standard SWAP (Sparse, 9q)",9,52,31,0.9475,0.0148,1.0,1.0,1.0,135168,0.0
+Asym-Readout + ZZ-Crosstalk,"Destructive SWAP (Dense, 8q)",8,50,21,0.9634,0.0087,1.0,1.0,1.0,134963,0.15
+Asym-Readout + ZZ-Crosstalk,"Destructive SWAP (Sparse, 8q)",8,15,7,0.9724,0.01,1.0,1.0,1.0,134554,0.45
+Asym-Readout + ZZ-Crosstalk,"Destructive SWAP (Sparse + REM, 8q)",8,15,7,0.9726,0.0096,1.0,1.0,1.0,135168,0.0

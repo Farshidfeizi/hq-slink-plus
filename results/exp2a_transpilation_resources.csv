@@ -1,0 +1,37 @@
+Regime,Dim (d),Swap Type,Prep,Qubits,Depth,CX Count,1Q Gates
+Dense/Clustered (SoftDep),4,standard,DenseStatePrep,5,36,15,47
+Dense/Clustered (SoftDep),4,standard,SparsePrefixTree,5,30,14,42
+Dense/Clustered (SoftDep),4,destructive,DenseStatePrep,4,12,3,13
+Dense/Clustered (SoftDep),4,destructive,SparsePrefixTree,4,8,2,10
+Dense/Clustered (SoftDep),8,standard,DenseStatePrep,7,58,27,88
+Dense/Clustered (SoftDep),8,standard,SparsePrefixTree,7,45,25,79
+Dense/Clustered (SoftDep),8,destructive,DenseStatePrep,6,27,9,41
+Dense/Clustered (SoftDep),8,destructive,SparsePrefixTree,6,13,7,31
+Dense/Clustered (SoftDep),16,standard,DenseStatePrep,9,102,42,147
+Dense/Clustered (SoftDep),16,standard,SparsePrefixTree,9,102,42,147
+Dense/Clustered (SoftDep),16,destructive,DenseStatePrep,8,66,18,88
+Dense/Clustered (SoftDep),16,destructive,SparsePrefixTree,8,66,18,88
+Dense/Clustered (SoftDep),32,standard,DenseStatePrep,11,152,87,240
+Dense/Clustered (SoftDep),32,standard,SparsePrefixTree,11,152,87,240
+Dense/Clustered (SoftDep),32,destructive,DenseStatePrep,10,106,57,161
+Dense/Clustered (SoftDep),32,destructive,SparsePrefixTree,10,106,57,161
+Dense/Clustered (SoftDep),64,standard,DenseStatePrep,13,271,150,437
+Dense/Clustered (SoftDep),64,standard,SparsePrefixTree,13,271,150,437
+Dense/Clustered (SoftDep),64,destructive,DenseStatePrep,12,219,114,350
+Dense/Clustered (SoftDep),64,destructive,SparsePrefixTree,12,219,114,350
+Truly Sparse (s=4 active),16,standard,DenseStatePrep,9,96,45,143
+Truly Sparse (s=4 active),16,standard,SparsePrefixTree,9,96,45,143
+Truly Sparse (s=4 active),16,destructive,DenseStatePrep,8,57,21,90
+Truly Sparse (s=4 active),16,destructive,SparsePrefixTree,8,57,21,90
+Truly Sparse (s=4 active),64,standard,DenseStatePrep,13,334,125,478
+Truly Sparse (s=4 active),64,standard,SparsePrefixTree,13,98,58,147
+Truly Sparse (s=4 active),64,destructive,DenseStatePrep,12,279,89,396
+Truly Sparse (s=4 active),64,destructive,SparsePrefixTree,12,43,22,64
+Truly Sparse (s=4 active),256,standard,DenseStatePrep,17,1228,403,1702
+Truly Sparse (s=4 active),256,standard,SparsePrefixTree,17,114,72,181
+Truly Sparse (s=4 active),256,destructive,DenseStatePrep,16,1157,355,1592
+Truly Sparse (s=4 active),256,destructive,SparsePrefixTree,16,43,24,70
+Truly Sparse (s=4 active),1024,standard,DenseStatePrep,21,5074,1473,6817
+Truly Sparse (s=4 active),1024,standard,SparsePrefixTree,21,130,86,215
+Truly Sparse (s=4 active),1024,destructive,DenseStatePrep,20,4987,1413,6676
+Truly Sparse (s=4 active),1024,destructive,SparsePrefixTree,20,43,26,76

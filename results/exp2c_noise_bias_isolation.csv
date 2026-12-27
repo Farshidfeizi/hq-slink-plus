@@ -1,0 +1,6 @@
+Regime,Mean p_hat,Signed Bias,RMSE(p)
+Ideal (No Noise),0.6642,-0.0024,0.0161
+"Gate Noise Only (p1q=0.0006, p2q=0.01)",0.6479,-0.0188,0.0245
+"Asym Readout Only (p01=0.02, p10=0.05)",0.6505,-0.0162,0.0239
+Full Crosstalk Noise (No REM),0.6297,-0.037,0.0416
+Full Crosstalk Noise (+ Tensored REM),0.6437,-0.023,0.0299

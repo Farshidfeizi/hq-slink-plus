@@ -1,0 +1,9 @@
+Method,Coph (vs Data),Coph (vs SLINK),ARI (vs True),NMI (vs True),ARI (vs SLINK),MST Edge Match,Total Shots,Uniform Shots,Shot Ratio,Shots Saved (%),Dataset,Qubits (2n),QPU Calls
+Uniform Shots,0.9772,0.9992,1.0,1.0,1.0,0.6429,565248,565248,1.0,0.0,"Software Dependency (N=24, d=64)",12,276
+HQ-SLINK (Paper),0.9767,0.9966,1.0,1.0,1.0,0.7037,505088,565248,0.8936,10.64,"Software Dependency (N=24, d=64)",12,1571
+HQ-SLINK+ (Exact QPU),0.9754,0.9959,1.0,1.0,1.0,0.84,376064,565248,0.6653,33.47,"Software Dependency (N=24, d=64)",12,1321
+HQ-SLINK+ (MinHash+QPU),0.9751,0.9954,1.0,1.0,1.0,0.84,270592,565248,0.4787,52.13,"Software Dependency (N=24, d=64)",12,945
+Uniform Shots,0.9836,0.9989,1.0,1.0,1.0,0.5862,565248,565248,1.0,0.0,"Molecular Fingerprints (N=24, d=256)",16,276
+HQ-SLINK (Paper),0.9804,0.9936,1.0,1.0,1.0,0.5862,543232,565248,0.9611,3.89,"Molecular Fingerprints (N=24, d=256)",16,1625
+HQ-SLINK+ (Exact QPU),0.9821,0.9944,1.0,1.0,1.0,0.3939,428736,565248,0.7585,24.15,"Molecular Fingerprints (N=24, d=256)",16,1431
+HQ-SLINK+ (MinHash+QPU),0.9831,0.9967,1.0,1.0,1.0,0.3939,302528,565248,0.5352,46.48,"Molecular Fingerprints (N=24, d=256)",16,1013

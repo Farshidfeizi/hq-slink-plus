@@ -1,0 +1,4 @@
+Dataset,N,Binary Dim (d),Qubits (2n),Des Depth,Des CX,Classical SLINK Acc,Classical SLINK VM,Classical SLINK Sil,Classical Cluster Sizes,HQ-SLINK+ Acc Mean,HQ-SLINK+ VM Mean,HQ-SLINK+ Sil Mean,ARI_SLINK Mean,Coph Mean,Coph Std,W_Ratio Mean,HQ Cluster Sizes,Shots Mean,Shots Std,Saved Mean (%)
+Iris,150,32,10,114,46,0.66,0.7201,0.4959,"[100, 49, 1]",0.66,0.7201,0.4959,1.0,0.977,0.0272,1.0182,"[100, 49, 1]",1981773,39788,91.34
+Wine,178,104,14,549,247,0.3876,0.018,0.1882,"[176, 1, 1]",0.3876,0.018,0.1882,1.0,0.9868,0.0029,1.0121,"[176, 1, 1]",5166758,54551,83.99
+Breast Cancer (N=150),150,180,16,1015,502,0.5067,0.0127,0.2922,"[149, 1]",0.508,0.015,0.307,0.5969,0.9915,0.0021,1.0101,"[149, 1]",3880128,61936,83.05

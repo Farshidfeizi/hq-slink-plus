@@ -1,0 +1,9 @@
+Variant,Mean Coph(SLINK),Mean ARI,Mean MST Match,Mean Shots,Mean QPU Calls,Shots Saved (%)
+1. Paper Alg.1 (Hoeffding + RR),0.9976,1.0,0.5802,1565990,4634,1.97
+2. + p_max Clipping,0.9976,1.0,0.5802,1565990,4634,1.97
+3. + Clopper-Pearson Bound,0.9968,1.0,0.5861,1332058,4218,16.61
+4. + LUCB Allocation,0.9976,1.0,0.5467,1331584,4211,16.64
+5. + L1 & Domination Pruning,0.9973,1.0,0.5634,1328870,4188,16.81
+6. + Orthogonal-Cut Early-Stop,0.9972,1.0,0.5426,1290458,4099,19.22
+7. + Post-MST Refinement (HQ-SLINK+),0.9855,1.0,0.5426,1291443,4100,19.16
+8. + MinHash Pre-Filter (Sec. 6),0.9895,1.0,0.549,364634,1365,77.17
