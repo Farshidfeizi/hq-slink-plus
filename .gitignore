@@ -12,8 +12,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Paper drafts and conference forms (code & reproducibility artifact only)
+# Paper drafts, conference forms, and local reference PDFs
 paper/
+References/
 *.aux
 *.log
 *.out

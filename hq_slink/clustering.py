@@ -225,22 +225,13 @@ def _update_edge_from_sample(
     edge.round_history.append((edge.shots, p_hat, d_hat, L_j, U_j))
 
 
-def minhash_candidate_graph(
-    X: np.ndarray,
-    top_k: int = 12,
+def _compute_minhash_signatures(
+    X_arr: np.ndarray,
     n_hashes: int = 64,
     seed: int = 42,
-) -> List[set[int]]:
-    """Build a connected O(N * top_k) sparse candidate adjacency list via MinHash (Section 6).
-
-    Computes compact MinHash signatures in O(N * nnz * n_hashes) time, avoiding O(N^2 d)
-    exact classical dot products while preserving nearest neighbors for Single Linkage.
-    """
-    X_arr = np.asarray(X, dtype=np.uint8)
+) -> np.ndarray:
+    """Compute MinHash signatures in O(N * nnz * n_hashes) time without N x N matrices."""
     n, _ = X_arr.shape
-    if top_k >= n - 1:
-        return [{j for j in range(n) if j != i} for i in range(n)]
-
     rng = np.random.default_rng(seed)
     prime = (1 << 31) - 1
     a = rng.integers(1, prime - 1, size=n_hashes, dtype=np.int64)
@@ -250,23 +241,101 @@ def minhash_candidate_graph(
     for i in range(n):
         idx = np.flatnonzero(X_arr[i]).astype(np.int64)
         if len(idx) > 0:
-            # (len(idx), n_hashes) mod prime
             hashed = (idx[:, None] * a[None, :] + b[None, :]) % prime
             sigs[i] = hashed.min(axis=0)
+    return sigs
 
-    # Approximate Jaccard similarity from MinHash collisions
-    sim = (sigs[:, None, :] == sigs[None, :, :]).mean(axis=2)
-    np.fill_diagonal(sim, -1.0)
 
+def _lsh_candidate_neighbors(
+    sigs: np.ndarray,
+    top_k: int,
+    seed: int = 42,
+) -> Tuple[List[set[int]], Dict[Tuple[int, int], float]]:
+    """Generate top-k sparse MinHash neighbor graph via sub-quadratic LSH banding.
+
+    Uses r=2 LSH bands plus single-row fallback buckets if needed to avoid any O(N^2 * K)
+    all-pairs broadcasting tensor while bounding per-bucket pair work.
+    """
+    n, n_hashes = sigs.shape
+    rng = np.random.default_rng(seed + 997)
+    cand_pairs: List[set[int]] = [set() for _ in range(n)]
+
+    def _collect_from_bands(band_width: int, max_bucket_fanout: int) -> None:
+        if band_width <= 0 or n_hashes < band_width:
+            return
+        n_bands = n_hashes // band_width
+        for b_idx in range(n_bands):
+            cols = slice(b_idx * band_width, (b_idx + 1) * band_width)
+            buckets: Dict[Tuple[int, ...], List[int]] = {}
+            for i in range(n):
+                key = tuple(int(v) for v in sigs[i, cols])
+                buckets.setdefault(key, []).append(i)
+            for members in buckets.values():
+                if len(members) <= 1:
+                    continue
+                if len(members) <= max_bucket_fanout:
+                    for idx_a in range(len(members)):
+                        u = members[idx_a]
+                        for idx_b in range(idx_a + 1, len(members)):
+                            v = members[idx_b]
+                            cand_pairs[u].add(v)
+                            cand_pairs[v].add(u)
+                else:
+                    # Cap fanout on oversized buckets (e.g., identical/zero rows) in O(|bucket| * f)
+                    stride = max(1, len(members) // max_bucket_fanout)
+                    for idx_a, u in enumerate(members):
+                        for offset in range(1, min(len(members), max_bucket_fanout + 1)):
+                            v = members[(idx_a + offset * stride) % len(members)]
+                            if u != v:
+                                cand_pairs[u].add(v)
+                                cand_pairs[v].add(u)
+
+    max_fanout = max(16, 4 * top_k)
+    _collect_from_bands(band_width=2, max_bucket_fanout=max_fanout)
+
+    # For vertices with too few candidates (< top_k), probe single-row bands (band_width=1)
+    underfilled = {i for i in range(n) if len(cand_pairs[i]) < top_k}
+    if underfilled and n_hashes >= 1:
+        sample_rows = list(range(min(n_hashes, 16)))
+        for r_idx in sample_rows:
+            buckets1: Dict[int, List[int]] = {}
+            for i in range(n):
+                buckets1.setdefault(int(sigs[i, r_idx]), []).append(i)
+            for members in buckets1.values():
+                if len(members) <= 1:
+                    continue
+                sample_peers = members if len(members) <= max_fanout else list(
+                    rng.choice(members, size=max_fanout, replace=False)
+                )
+                for u in members:
+                    if u not in underfilled:
+                        continue
+                    for v in sample_peers:
+                        if u != int(v):
+                            cand_pairs[u].add(int(v))
+                            cand_pairs[int(v)].add(u)
+
+    # Score ONLY collided candidate edges in O(sum_i |cand_i| * K_mh)
     adj: List[set[int]] = [set() for _ in range(n)]
+    sim_cache: Dict[Tuple[int, int], float] = {}
     for i in range(n):
-        nbrs = np.argpartition(-sim[i], min(top_k, n - 1) - 1)[:top_k]
-        for j in nbrs:
-            if i != int(j):
-                adj[i].add(int(j))
-                adj[int(j)].add(i)
+        peers = list(cand_pairs[i])
+        if not peers:
+            continue
+        scored = []
+        for j in peers:
+            key = (i, j) if i < j else (j, i)
+            s_val = sim_cache.get(key)
+            if s_val is None:
+                s_val = float(np.mean(sigs[i] == sigs[j]))
+                sim_cache[key] = s_val
+            scored.append((s_val, j))
+        scored.sort(key=lambda x: (-x[0], x[1]))
+        for _, j in scored[:top_k]:
+            adj[i].add(j)
+            adj[j].add(i)
 
-    # Ensure graph connectivity by linking any disconnected components
+    # Ensure graph connectivity by linking disconnected components in O(N) without N x N matrix
     visited = [False] * n
     components: List[List[int]] = []
     for i in range(n):
@@ -286,13 +355,43 @@ def minhash_candidate_graph(
     if len(components) > 1:
         for c_idx in range(len(components) - 1):
             c1, c2 = components[c_idx], components[c_idx + 1]
-            # Connect best MinHash pair between component c1 and c2
-            sub_sim = sim[np.ix_(c1, c2)]
-            best_pos = np.unravel_index(int(np.argmax(sub_sim)), sub_sim.shape)
-            u, v = c1[best_pos[0]], c2[best_pos[1]]
+            s1 = c1[: min(8, len(c1))]
+            s2 = c2[: min(8, len(c2))]
+            best_sim = -1.0
+            best_pair = (c1[0], c2[0])
+            for u in s1:
+                for v in s2:
+                    s_val = float(np.mean(sigs[u] == sigs[v]))
+                    if s_val > best_sim:
+                        best_sim = s_val
+                        best_pair = (u, v)
+            u, v = best_pair
+            key = (u, v) if u < v else (v, u)
+            sim_cache[key] = best_sim
             adj[u].add(v)
             adj[v].add(u)
 
+    return adj, sim_cache
+
+
+def minhash_candidate_graph(
+    X: np.ndarray,
+    top_k: int = 12,
+    n_hashes: int = 64,
+    seed: int = 42,
+) -> List[set[int]]:
+    """Build a connected O(N * top_k) sparse candidate adjacency list via sub-quadratic LSH MinHash.
+
+    Computes MinHash signatures in O(N * nnz * n_hashes) time and collects candidate pairs via
+    LSH banding without allocating an O(N^2 * n_hashes) or O(N^2) pairwise similarity tensor.
+    """
+    X_arr = np.asarray(X, dtype=np.uint8)
+    n, _ = X_arr.shape
+    if top_k >= n - 1:
+        return [{j for j in range(n) if j != i} for i in range(n)]
+
+    sigs = _compute_minhash_signatures(X_arr, n_hashes=n_hashes, seed=seed)
+    adj, _ = _lsh_candidate_neighbors(sigs, top_k=top_k, seed=seed)
     return adj
 
 
@@ -303,54 +402,50 @@ def classical_minhash_slink(
     seed: int = 42,
     start_node: int = 0,
 ) -> ClusteringResult:
-    """Pure classical MinHash-estimated Single Linkage (candidate graph + MinHash distances)."""
+    """Pure classical MinHash-estimated Single Linkage (sub-quadratic LSH candidate graph)."""
     X_arr = np.asarray(X, dtype=np.uint8)
     n, _ = X_arr.shape
     k_mh = top_k if top_k is not None else max(8, int(math.ceil(3.0 * math.log2(max(2, n)))))
-    rng = np.random.default_rng(seed)
-    prime = (1 << 31) - 1
-    a = rng.integers(1, prime - 1, size=n_hashes, dtype=np.int64)
-    b = rng.integers(0, prime - 1, size=n_hashes, dtype=np.int64)
+    sigs = _compute_minhash_signatures(X_arr, n_hashes=n_hashes, seed=seed)
+    if k_mh >= n - 1:
+        adj = [{j for j in range(n) if j != i} for i in range(n)]
+        sim_cache: Dict[Tuple[int, int], float] = {}
+    else:
+        adj, sim_cache = _lsh_candidate_neighbors(sigs, top_k=k_mh, seed=seed)
 
-    sigs = np.full((n, n_hashes), prime, dtype=np.int64)
-    for i in range(n):
-        idx = np.flatnonzero(X_arr[i]).astype(np.int64)
-        if len(idx) > 0:
-            hashed = (idx[:, None] * a[None, :] + b[None, :]) % prime
-            sigs[i] = hashed.min(axis=0)
-
-    sim = (sigs[:, None, :] == sigs[None, :, :]).mean(axis=2)
-    np.fill_diagonal(sim, -1.0)
-    adj = minhash_candidate_graph(X_arr, top_k=k_mh, n_hashes=n_hashes, seed=seed)
+    def _mh_dist(u: int, v: int) -> float:
+        key = (u, v) if u < v else (v, u)
+        s_val = sim_cache.get(key)
+        if s_val is None:
+            s_val = float(np.mean(sigs[u] == sigs[v]))
+            sim_cache[key] = s_val
+        return 1.0 - max(0.0, s_val)
 
     # Run Prim on MinHash-estimated distances restricted to connected candidate graph `adj`
     in_tree = np.zeros(n, dtype=bool)
     in_tree[start_node] = True
     mst_edges: List[Tuple[int, int, float]] = []
-    cand_edges = []
-    for u in range(n):
-        for v in adj[u]:
-            if u < v:
-                cand_edges.append((u, v))
 
     for _ in range(n - 1):
         best_e = None
         best_d = float("inf")
         for u in np.where(in_tree)[0]:
-            for v in adj[int(u)]:
+            ui = int(u)
+            for v in adj[ui]:
                 if not in_tree[v]:
-                    d_mh = float(1.0 - max(0.0, sim[int(u), v]))
+                    d_mh = _mh_dist(ui, v)
                     if d_mh < best_d:
                         best_d = d_mh
-                        best_e = (int(u), v, d_mh)
+                        best_e = (ui, v, d_mh)
         if best_e is None:
-            # Fallback if restricted neighborhood is momentarily exhausted
             for u in np.where(in_tree)[0]:
+                ui = int(u)
                 for v in np.where(~in_tree)[0]:
-                    d_mh = float(1.0 - max(0.0, sim[int(u), int(v)]))
+                    vi = int(v)
+                    d_mh = _mh_dist(ui, vi)
                     if d_mh < best_d:
                         best_d = d_mh
-                        best_e = (int(u), int(v), d_mh)
+                        best_e = (ui, vi, d_mh)
         mst_edges.append(best_e)
         in_tree[best_e[1]] = True
 

@@ -192,9 +192,14 @@ def prepare_sparse_binary_state(qc, reg, x: np.ndarray, n_qubits: int) -> None:
     active = [int(i) for i in np.flatnonzero(x)]
     if len(active) == 0:
         return
-    # Multi-controlled Ry trees beat Gray-code StatePreparation for small n when s <= 3,
-    # and for larger n (n >= 5) when s <= max(4, 2^n // 8).
-    sparse_limit = 3 if n_qubits <= 4 else max(4, (1 << n_qubits) // 8)
+    # SparsePrefixTree CNOTs grow ~1.45*s^2 + 2n whereas dense StatePreparation grows ~1.3*2^n,
+    # so the empirical CNOT crossover occurs around s <= O(2^{n/2}) (<= 3, 6, 14, 28 for n=4, 6, 8, 10).
+    if n_qubits <= 4:
+        sparse_limit = 3
+    elif n_qubits <= 6:
+        sparse_limit = 6
+    else:
+        sparse_limit = max(6, int(0.9 * (2.0 ** (n_qubits / 2.0))))
     if len(active) <= sparse_limit:
         _append_sparse_prefix_tree(qc, reg, active, list(range(n_qubits - 1, -1, -1)), [])
     else:

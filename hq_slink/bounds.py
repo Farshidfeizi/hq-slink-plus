@@ -135,13 +135,15 @@ def empirical_bernstein_p_bounds(
     ss = max(0.0, sum_y2 - shots * (mean_y**2))
     sample_var = ss / (shots - 1)
 
-    log_term = math.log(4.0 / delta)
+    # Combine Empirical Bernstein (Maurer & Pontil 2009) with Hoeffding under a clean
+    # delta/2 + delta/2 union bound so min(eps_EB, eps_H) strictly preserves 1 - delta coverage.
+    delta_half = 0.5 * delta
+    log_term = math.log(4.0 / delta_half)
     value_range = 2.0 * abs_bound
-    eps = math.sqrt((2.0 * sample_var * log_term) / shots) + (7.0 * value_range * log_term) / (
+    eps_eb = math.sqrt((2.0 * sample_var * log_term) / shots) + (7.0 * value_range * log_term) / (
         3.0 * (shots - 1)
     )
-    # Also cap eps by Hoeffding bound so small-m edge cases never exceed Hoeffding
-    eps = min(eps, hoeffding_radius(shots, delta, value_range=value_range))
+    eps = min(eps_eb, hoeffding_radius(shots, delta_half, value_range=value_range))
 
     p_hat_clipped = min(max(mean_y, 0.0), p_max)
     p_low = min(max(mean_y - eps, 0.0), p_max)

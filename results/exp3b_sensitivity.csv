@@ -1,15 +1,15 @@
 Param,Value,Coph,W_Ratio,Saved (%)
 M_max,Exact-PAC M_max=512,0.9769,1.0249,0.0
-M_max,Fast+MinHash M_max=512,0.9824,1.0192,52.77
+M_max,Fast+MinHash M_max=512,0.9851,1.0213,63.62
 M_max,Exact-PAC M_max=1024,0.9885,1.0149,0.06
-M_max,Fast+MinHash M_max=1024,0.9911,1.015,52.79
+M_max,Fast+MinHash M_max=1024,0.9916,1.0135,63.71
 M_max,Exact-PAC M_max=2048,0.9946,1.0112,0.38
-M_max,Fast+MinHash M_max=2048,0.9953,1.0106,55.38
+M_max,Fast+MinHash M_max=2048,0.991,1.0083,64.86
 M_max,Exact-PAC M_max=4096,0.9977,1.008,1.75
-M_max,Fast+MinHash M_max=4096,0.9903,1.0074,65.76
+M_max,Fast+MinHash M_max=4096,0.9885,1.0077,70.75
 m_orth,m_orth=64,0.9946,1.0112,0.38
 m_orth,m_orth=128,0.9946,1.0112,0.38
 m_orth,m_orth=256,0.9946,1.0112,0.38
-K_mh,K_mh=32,0.9941,1.0099,53.71
-K_mh,K_mh=64,0.9953,1.0106,55.38
-K_mh,K_mh=128,0.9946,1.0083,53.98
+K_mh,K_mh=32,0.996,1.0102,63.97
+K_mh,K_mh=64,0.991,1.0083,64.86
+K_mh,K_mh=128,0.9943,1.0104,65.34
